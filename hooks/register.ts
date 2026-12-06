@@ -11,6 +11,7 @@ import {
   isToolError,
   isTrivialMessage,
   judge,
+  keepTag,
   normalizeState,
   parseNamingReply,
   parseSession,
@@ -246,8 +247,8 @@ const TEXT = {
 async function applyTitle($: EngineInterface, raw: string, p: Pending): Promise<void> {
   const { forced, lang } = p
   try {
-    const title = sanitizeTitle(raw)
-    if (title === null) {
+    const named = sanitizeTitle(raw)
+    if (named === null) {
       await log($, 'skip', { reason: 'bad-title' })
       return
     }
@@ -267,6 +268,8 @@ async function applyTitle($: EngineInterface, raw: string, p: Pending): Promise<
       await log($, 'skip', { reason: 'title-unreadable' })
       return
     }
+    // 지금 이름 맨 앞의 꼬리표([윈]·[맥] 등)는 새 이름에도 남긴다(0.5.4).
+    const title = keepTag(cur.title, named)
     const check = checkBeforeSet({
       now: cur.title,
       expected: p.currentTitle,

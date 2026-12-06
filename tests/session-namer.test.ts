@@ -23,9 +23,18 @@ import {
   recheckEvery,
   renamedBeforeNaming,
   sanitizeTitle,
+  keepTag,
 } from '../hooks/logic'
 
 // ---------- 순수 함수 ----------
+
+test('keepTag: 지금 이름의 꼬리표를 새 이름에 남긴다', async () => {
+  expect(keepTag('[윈] 후루요니', '후루요니 번역 검수')).toBe('[윈] 후루요니 번역 검수')
+  expect(keepTag('[맥] 맥북 환경 설정', '[윈] 맥 설정')).toBe('[맥] 맥 설정')
+  expect(keepTag('후루요니', '후루요니 번역 검수')).toBe('후루요니 번역 검수')
+  expect(keepTag('[아주아주긴꼬리표] 일', '새 이름')).toBe('새 이름')
+  expect(keepTag('[윈]붙은 이름', '새 이름')).toBe('새 이름')
+})
 
 test('sanitizeTitle: 따옴표·괄호·제목 머리·마침표를 걷어낸다', async () => {
   expect(sanitizeTitle("  '사진 앨범 공유'  ")).toBe('사진 앨범 공유')

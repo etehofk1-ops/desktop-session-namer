@@ -2,6 +2,22 @@
 
 import type { NamerState, NamerUsage } from '../types'
 
+// 이름 맨 앞의 짧은 꼬리표. "[윈] ", "[Mac] "처럼 대괄호 안 1~6자 + 공백.
+const TAG_RE = /^\[[^[\]\s]{1,6}\]\s+/
+
+/**
+ * 지금 이름이 꼬리표로 시작하면 새 이름에도 같은 꼬리표를 붙인다(0.5.4).
+ * 사람이 기기·묶음 구분용으로 붙인 꼬리표를 다시 지을 때 떨어뜨리지 않으려는 것이다.
+ * 새 이름에 이미 다른 꼬리표가 있으면 지금 꼬리표로 바꾼다. 지금 이름에 없으면 새 이름 그대로.
+ */
+export function keepTag(current: string, next: string): string {
+  const m = TAG_RE.exec(current ?? '')
+  if (m === null) return next
+  const tag = m[0].trimEnd()
+  const body = next.replace(TAG_RE, '').trim()
+  return `${tag} ${body}`
+}
+
 function num(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
 }
